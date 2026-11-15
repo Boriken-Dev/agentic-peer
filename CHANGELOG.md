@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- `discovery`: a descriptor folder is believed only when its owner is this user or root as well as not writable by group or others (Unix), so a folder another user owns is reported `SharedWithOthers` and not read. On Windows only the default folder is believed; one named by `COQUI_ACP_DESCRIPTORS` is `NotChecked`, where every folder was before.
+
 - **Breaking:** `companion::install` takes a `Registration` (the host's name, description, program, extensions, browsers and where its manifest is kept), `uninstall` takes the name, and `HOST_NAME` is gone: the program that registers a native host names it and is the program the browser starts. `companion::installed` lists where a name is registered, `Registration::profile` registers in a browser started with `--user-data-dir`, and `read_message_up_to` takes a longer message than a question.
 - **Breaking:** the channel crate is `coqui-transport` (`coqui_transport::{Channel, Failure}`), replacing `coqui-web-channel` (pinned at `1283116`, the revision `coqui-peer`'s `coqui-transport` feature and `coqui-transport-web` use, so a program has one `Channel` type). The trait moved unchanged; the WebTransport and WebSocket channels are `coqui-transport-web`'s.
 

@@ -203,7 +203,7 @@ pub struct Discovery { pub candidates: Vec<Candidate>, pub directory: Option<Dir
 pub fn browse(wait: Duration) -> Result<Vec<Candidate>, Error>    // the link only
 pub fn read_descriptors(dir: &Path) -> Descriptors
 pub struct Descriptors { pub candidates: Vec<Candidate>, pub directory: DirectoryCheck }   // non_exhaustive
-pub enum DirectoryCheck { Private, SharedWithOthers, NotChecked }   // non_exhaustive; NotChecked is every non-Unix platform, where the ACLs are not read
+pub enum DirectoryCheck { Private, SharedWithOthers, NotChecked }   // non_exhaustive; SharedWithOthers: group/other-writable, or owned by neither this user nor root (Unix); NotChecked: on Windows any folder but the default under %LOCALAPPDATA% (an override), whose ACLs are not read
 pub fn descriptors_dir() -> Option<PathBuf>
 pub fn candidate_from(record: &Record<'_>) -> Option<Candidate>
 ```
