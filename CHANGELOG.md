@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Breaking:** `companion::install` takes a `Registration` (the host's name, description, program, extensions, browsers and where its manifest is kept), `uninstall` takes the name, and `HOST_NAME` is gone: the program that registers a native host names it and is the program the browser starts. `companion::installed` lists where a name is registered, `Registration::profile` registers in a browser started with `--user-data-dir`, and `read_message_up_to` takes a longer message than a question.
 - **Breaking:** the channel crate is `coqui-transport` (`coqui_transport::{Channel, Failure}`), replacing `coqui-web-channel` (pinned at `1283116`, the revision `coqui-peer`'s `coqui-transport` feature and `coqui-transport-web` use, so a program has one `Channel` type). The trait moved unchanged; the WebTransport and WebSocket channels are `coqui-transport-web`'s.
 
 - **Breaking:** the peer family is on `coqui-builder`. `NonDefault` is `coqui_builder::NonDefault` (the crate takes `coqui-builder` as a dependency), so a setting's `value` and `default` are `Shown` values that print as `bool(false)` or `Duration(5s)` rather than plain text.
