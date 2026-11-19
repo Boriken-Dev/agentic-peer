@@ -17,8 +17,7 @@ cargo fmt --all --check
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo test --workspace --all-features
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --all-features
-(cd bindings/dart/coqui_agentic_peer && dart analyze && dart test)
 ```
 
-A change in how a client behaves on the wire changes `vectors/conversations.json`, which both suites run. Each crate's
+The link's wire and its vectors are `coqui-link`'s: a change to them belongs there. Each crate's
 `AGENTS.md` is its API header and ships in the package; keep it current in the same commit. Files are LF.

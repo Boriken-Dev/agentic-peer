@@ -15,4 +15,4 @@ theme:
 
 nav:
   - Home: index.md
-  - The link: link.md
+  - Beside the link: link.md

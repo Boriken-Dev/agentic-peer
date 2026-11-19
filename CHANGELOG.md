@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Removed
+
+- **Breaking:** the link code moved to [`coqui-link`](https://github.com/Boriken-Dev/coqui-link), the same wire (its vectors and an interoperability test with this library's earlier revision prove it) with no agent in it. `mux`, `auth`, `pairing`, `link`, `peers` and `forward` are gone from this crate, with the Dart and JavaScript stream bindings and `vectors/mux.json`; import `coqui_link::{mux, auth, pairing, link, peers, forward}` (features `sealed` and `forward`), `coqui_link::Error` and, for the bindings, the `coqui_link` Dart package and `coqui-link` JavaScript package. Nothing is re-exported here. `home`, `discovery`, `companion` and `mcp_offer` stay and build on it.
+- **Breaking:** `Error` has one variant, `Discovery`, which only `discovery` and `companion` return. `Channel`, `Proof`, `Identity` and `OtherMethod` are `coqui_link::Error`'s, which `home` returns, and `PeerStore` methods answer.
+
 ### Changed
 
 - `discovery`: a descriptor folder is believed only when its owner is this user or root as well as not writable by group or others (Unix), so a folder another user owns is reported `SharedWithOthers` and not read. On Windows only the default folder is believed; one named by `COQUI_ACP_DESCRIPTORS` is `NotChecked`, where every folder was before.
