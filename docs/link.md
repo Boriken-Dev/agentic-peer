@@ -1,6 +1,6 @@
 # Beside the link
 
-The link is `coqui-link`'s: one proven, sealed connection between two peers carrying named streams, with its frames, flow control, limits, `link/1` document and `tcp/1`. [Its wire page](https://github.com/Boriken-Dev/coqui-link/blob/main/docs/link.md) is the wire for any language, and its `vectors/mux.json` holds the frames as data. This page is what an agent adds beside it.
+The link is `cabuya`'s: one proven, sealed connection between two peers carrying named streams, with its frames, flow control, limits, `link/1` document and `tcp/1`. [Its wire page](https://github.com/Boriken-Dev/cabuya/blob/main/docs/link.md) is the wire for any language, and its `vectors/mux.json` holds the frames as data. This page is what an agent adds beside it.
 
 ## What a link carries here
 

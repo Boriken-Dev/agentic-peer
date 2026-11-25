@@ -6,7 +6,7 @@
 
 **Pair once with a peer, then run any agent protocol over that one connection.** ACP, A2A, MCP or a protocol of your own each run as a capability on one proven link, with no second pairing. It makes peers easier to find and connections easier to establish, and adds nothing to the protocols: a stream carries their own messages.
 
-The link itself, its proof, pairing, streams and grants, is [`coqui-link`](https://github.com/Boriken-Dev/coqui-link), which has no agent in it and which this crate builds on.
+The link itself, its proof, pairing, streams and grants, is [`cabuya`](https://github.com/Boriken-Dev/cabuya), which has no agent in it and which this crate builds on.
 
 | Path | What it is |
 | --- | --- |

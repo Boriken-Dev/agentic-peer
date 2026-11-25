@@ -19,5 +19,5 @@ cargo test --workspace --all-features
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --all-features
 ```
 
-The link's wire and its vectors are `coqui-link`'s: a change to them belongs there. Each crate's
+The link's wire and its vectors are `cabuya`'s: a change to them belongs there. Each crate's
 `AGENTS.md` is its API header and ships in the package; keep it current in the same commit. Files are LF.

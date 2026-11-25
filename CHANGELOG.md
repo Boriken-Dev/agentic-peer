@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Breaking:** the link library is renamed from `coqui-link` to `cabuya` (`cabuya::` in Rust, repository `Boriken-Dev/cabuya`); this crate depends on it under the new name, and the link's pairing marker is `cabuya/pairing/1`.
+
 - `discovery`: a descriptor folder is believed only when its owner is this user or root as well as not writable by group or others (Unix), so a folder another user owns is reported `SharedWithOthers` and not read. On Windows only the default folder is believed; one named by `COQUI_ACP_DESCRIPTORS` is `NotChecked`, where every folder was before.
 
 - **Breaking:** `companion::install` takes a `Registration` (the host's name, description, program, extensions, browsers and where its manifest is kept), `uninstall` takes the name, and `HOST_NAME` is gone: the program that registers a native host names it and is the program the browser starts. `companion::installed` lists where a name is registered, `Registration::profile` registers in a browser started with `--user-data-dir`, and `read_message_up_to` takes a longer message than a question.
