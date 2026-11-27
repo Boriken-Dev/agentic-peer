@@ -1,5 +1,5 @@
 [package]
-name = "coqui-agentic-peer"
+name = "agentic-peer"
 description = "What an agent needs around a proven link: a home for the identity, finding a peer, the browser companion, MCP offered to a program"
 version.workspace = true
 edition.workspace = true

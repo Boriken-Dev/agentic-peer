@@ -1,6 +1,6 @@
 # Contributor License Agreement
 
-Thank you for your interest in contributing to **coqui-agentic-peer** (the "Project"),
+Thank you for your interest in contributing to **agentic-peer** (the "Project"),
 maintained by Boriken-Dev (the "Maintainer").
 
 This agreement documents the rights granted by contributors to the

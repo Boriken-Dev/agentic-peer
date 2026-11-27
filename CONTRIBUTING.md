@@ -1,4 +1,4 @@
-# Contributing to coqui-agentic-peer
+# Contributing to agentic-peer
 
 ## Licence
 

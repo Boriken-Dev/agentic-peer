@@ -1,4 +1,4 @@
-# coqui-agentic-peer
+# agentic-peer
 
 **Pair once with a peer, then run any agent protocol over that one connection.** It makes peers easier to find and connections easier to establish, and adds nothing to the protocols themselves: a stream carries ACP's, A2A's or MCP's own messages.
 
