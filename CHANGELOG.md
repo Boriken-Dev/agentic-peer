@@ -16,6 +16,7 @@ Renamed from coqui-agentic-peer: the repository is `Boriken-Dev/agentic-peer`, t
 
 ### Changed
 
+- `mcp_offer`: an offer whose shim command is not absolute is refused, which the documentation already required.
 - **Breaking:** the link library is renamed from `coqui-link` to `cabuya` (`cabuya::` in Rust, repository `Boriken-Dev/cabuya`); this crate depends on it under the new name, and the link's pairing marker is `cabuya/pairing/1`.
 
 - `discovery`: a descriptor folder is believed only when its owner is this user or root as well as not writable by group or others (Unix), so a folder another user owns is reported `SharedWithOthers` and not read. On Windows only the default folder is believed; one named by `COQUI_ACP_DESCRIPTORS` is `NotChecked`, where every folder was before.
@@ -34,6 +35,7 @@ Renamed from coqui-agentic-peer: the repository is `Boriken-Dev/agentic-peer`, t
 
 ### Added
 
+- `mcp_offer::handler_once`: `handler` for exactly one shim connection per offer. When the shim that showed the token ends, the stream is closed in order and the port and token file go with it, so a host whose MCP server keeps state does not hand one connection's to the next; `handler` still lets an agent start its server again on the same offer.
 - The Noise method (`coqui-peer-noise`) beside WebCrypto, chosen per endpoint and never negotiated: `auth::Method`, `auth::Identity`, `auth::Proof`, `auth::Trust` and `auth::Session` hold either, `Sealed` takes a session of either, and `pairing` pairs by PIN under the identity's method. A peer of the other method is refused with an error naming both.
 - `Method::record_length`: the record a message becomes under each method, for sizing a channel's limit.
 - `home::identity_path(method)`, `home::identity_file` and `home::methods`: each method's identity has its own file, `identity` for WebCrypto as before and `identity-noise` for Noise.
