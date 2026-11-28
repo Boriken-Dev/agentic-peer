@@ -14,7 +14,7 @@ A discovery record and a descriptor name the proof's method in `method`, `noise`
 
 ```json
 { "type": "stdio", "name": "canoa-browser", "command": "/abs/path/coqui-acp-bridge", "args": ["mcp-shim"],
-  "env": [{ "name": "COQUI_MCP_OFFER_ADDRESS", "value": "127.0.0.1:50123" }, { "name": "COQUI_MCP_OFFER_TOKEN_FILE", "value": "/home/me/.config/coqui-agentic-peer/offers/….token" }] }
+  "env": [{ "name": "COQUI_MCP_OFFER_ADDRESS", "value": "127.0.0.1:50123" }, { "name": "COQUI_MCP_OFFER_TOKEN_FILE", "value": "/home/me/.config/agentic-peer/offers/….token" }] }
 ```
 
 The peer declares that entry to its agent. The program it names reads the token from that file, connects to the address, which is a loopback port made for this stream, and sends the token and a line feed. From then on each line it carries is one message on the stream, both ways: MCP's own stdio messages, unchanged. A stream message holding a line break ends that connection, since it would forge a second line. Something without the token gets nothing, and a program that ends its server may connect again.
@@ -25,4 +25,4 @@ A grant on `acp/1` already lets a peer declare any stdio command to its agent. `
 
 ## Where the files are
 
-An identity and a trust store are one per user, in the directory `COQUI_AGENTIC_PEER_HOME` names or, failing that, `coqui-agentic-peer` under the user's configuration directory: `identity` (WebCrypto) and `identity-noise` (Noise), the chosen method in `method`, the paired keys in `peers` and their grants in `grants.json`. A program that names other paths has a pairing of its own.
+An identity and a trust store are one per user, in the directory `AGENTIC_PEER_HOME` names or, failing that, `agentic-peer` under the user's configuration directory: `identity` (WebCrypto) and `identity-noise` (Noise), the chosen method in `method`, the paired keys in `peers` and their grants in `grants.json`. A program that names other paths has a pairing of its own.
