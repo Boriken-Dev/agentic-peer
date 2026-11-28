@@ -17,10 +17,9 @@ publish = false
 [dependencies]
 # The proof, the pairing, the streams and the peers' grants; `sealed` is the proof, whose `Method` and `Identity` this crate's home and
 # discovery name.
-cabuya = { git = "https://github.com/Boriken-Dev/cabuya", rev = "5699cb0fd8cee94278dfcdb25a26f872c680ef61", features = ["sealed"] }
-# The trust store the home opens and the peer id a record names; the same revision cabuya proves with, so it stays at the one cabuya names
-# until cabuya moves to the next.
-coqui-peer-webcrypto = { git = "https://github.com/Boriken-Dev/coqui-peer-webcrypto", rev = "7544cf9c026da808dc940bcb56a0b3d5d78bef2f" }
+cabuya = { git = "https://github.com/Boriken-Dev/cabuya", rev = "5fb2a34cb2b3fb5b289b6958c145a5f124ff5879", features = ["sealed"] }
+# The trust store the home opens and the peer id a record names; the same revision cabuya proves with.
+coqui-peer-webcrypto = { git = "https://github.com/Boriken-Dev/coqui-peer-webcrypto", rev = "d5e8cc4792f7d6e69921822da59ee6e10324cb9a" }
 coqui-transport = { git = "https://github.com/Boriken-Dev/coqui-transport", rev = "2601da58de9cac8f635060e4746864e9b238c6c5", default-features = false }
 # Pure Rust, with no system mDNS service to depend on.
 mdns-sd = "0.21"
