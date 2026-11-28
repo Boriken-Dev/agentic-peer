@@ -11,6 +11,7 @@ The link itself, its proof, pairing, streams and grants, is [`cabuya`](https://g
 | Path | What it is |
 | --- | --- |
 | `crates/agentic-peer` | the Rust library |
+| `crates/coqui-acp-bridge` | a stdio ACP agent on the network under a proven peer: `serve`, `dial`, `forward`, `pairing`, `grant`, `discover`, `mcp-shim`, as library modules (it was in `coqui-acp`) |
 | `docs/link.md` | the agent-specific parts of the wire: a discovery record's method, and `mcp-offer/1` |
 
 ## Development

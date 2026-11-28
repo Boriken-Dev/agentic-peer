@@ -13,6 +13,10 @@ Renamed from coqui-agentic-peer: the repository is `Boriken-Dev/agentic-peer`, t
 
 - **Breaking:** the home's environment variable is `AGENTIC_PEER_HOME` (was `COQUI_AGENTIC_PEER_HOME`) and its default directory is `agentic-peer` (was `coqui-agentic-peer`). Nothing reads the old name or folder: move an existing folder, or set the variable to it.
 
+### Added
+
+- `coqui-acp-bridge` moved here from `Boriken-Dev/coqui-acp`: the same crate (stdio ACP agent on the network under a proven peer), now beside the `agentic-peer` it depends on, which it takes by path.
+
 ### Removed
 
 - **Breaking:** the link code moved to [`coqui-link`](https://github.com/Boriken-Dev/coqui-link), the same wire (its vectors and an interoperability test with this library's earlier revision prove it) with no agent in it. `mux`, `auth`, `pairing`, `link`, `peers` and `forward` are gone from this crate, with the Dart and JavaScript stream bindings and `vectors/mux.json`; import `coqui_link::{mux, auth, pairing, link, peers, forward}` (features `sealed` and `forward`), `coqui_link::Error` and, for the bindings, the `coqui_link` Dart package and `coqui-link` JavaScript package. Nothing is re-exported here. `home`, `discovery`, `companion` and `mcp_offer` stay and build on it.
