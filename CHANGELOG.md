@@ -15,6 +15,7 @@ Renamed from coqui-agentic-peer: the repository is `Boriken-Dev/agentic-peer`, t
 
 ### Added
 
+- `home::identity_in(dir, method)` and `home::chosen_method_in(dir)`: the identity of a home at any directory, with the choice of method `identity` makes for this user's, and the method it records. A program that keeps its own home folder no longer copies that choice.
 - `coqui-acp-bridge` moved here from `Boriken-Dev/coqui-acp`: the same crate (stdio ACP agent on the network under a proven peer), now beside the `agentic-peer` it depends on, which it takes by path.
 
 ### Removed
