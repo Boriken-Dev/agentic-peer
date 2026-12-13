@@ -15,12 +15,20 @@ pub fn bridge() -> PathBuf {
                 .status()
                 .unwrap();
             assert!(status.success());
-            let mut path = std::env::current_exe().unwrap();
-            path.pop();
-            if path.ends_with("deps") {
-                path.pop();
-            }
-            path.join("examples")
+            // The test binary is in `<profile>/deps/`, or in `<profile>/build/<crate>/<hash>/out/` on newer
+            // cargo; either way the profile folder is the parent of that `deps` or `build` folder.
+            let exe = std::env::current_exe().unwrap();
+            let profile = exe
+                .ancestors()
+                .skip(1)
+                .find(|dir| {
+                    dir.file_name()
+                        .is_some_and(|name| name == "deps" || name == "build")
+                })
+                .and_then(|dir| dir.parent())
+                .expect("a test binary is under target/<profile>");
+            profile
+                .join("examples")
                 .join(format!("bridge{}", std::env::consts::EXE_SUFFIX))
         })
         .clone()
