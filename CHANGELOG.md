@@ -25,6 +25,7 @@ Renamed from coqui-agentic-peer: the repository is `Boriken-Dev/agentic-peer`, t
 
 ### Changed
 
+- Built on coqui-peer `0af42bb8`, coqui-peer-tls `427daf8d`, coqui-peer-webcrypto `7c6b7456`, cabuya `0596853f`, coqui-transport `518f6b69`, coqui-transport-web `e5d22ca6` and coqui-net-acl `c8e7f7c1`, so one copy of each builds beside the rest of the family.
 - `mcp_offer`: an offer whose shim command is not absolute is refused, which the documentation already required.
 - **Breaking:** the link library is renamed from `coqui-link` to `cabuya` (`cabuya::` in Rust, repository `Boriken-Dev/cabuya`); this crate depends on it under the new name, and the link's pairing marker is `cabuya/pairing/1`.
 
