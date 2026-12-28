@@ -146,6 +146,10 @@ struct Tls {
 }
 
 /// A front door's certificate for `localhost`, from a private CA.
+#[allow(
+    deprecated,
+    reason = "rustls deprecates its ring provider from 0.23.48, and the family stays on ring"
+)]
 fn front_door(dir: &Dir) -> Tls {
     let ca_key = rcgen::KeyPair::generate().unwrap();
     let mut ca_params = rcgen::CertificateParams::new(Vec::<String>::new()).unwrap();

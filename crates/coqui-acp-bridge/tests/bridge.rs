@@ -293,6 +293,10 @@ mod native {
 
     use coqui_peer_tls::{Identity, PeerClientVerifier, PeerServerVerifier, Pins, Policy, Trust};
 
+    #[allow(
+        deprecated,
+        reason = "rustls deprecates its ring provider from 0.23.48, and the family stays on ring"
+    )]
     fn provider() -> Arc<rustls::crypto::CryptoProvider> {
         Arc::new(rustls::crypto::ring::default_provider())
     }
@@ -587,6 +591,10 @@ struct PrivateCa {
     server: std::sync::Arc<rustls::ServerConfig>,
 }
 
+#[allow(
+    deprecated,
+    reason = "rustls deprecates its ring provider from 0.23.48, and the family stays on ring"
+)]
 fn rcgen_issue(dir: &Path) -> PrivateCa {
     use rustls::pki_types::PrivatePkcs8KeyDer;
     let ca_key = rcgen::KeyPair::generate().unwrap();
