@@ -17,7 +17,7 @@ publish = false
 [dependencies]
 # The proof, the pairing, the streams and the peers' grants; `sealed` is the proof, whose `Method` and `Identity` this crate's home and
 # discovery name.
-cabuya = { git = "https://github.com/Boriken-Dev/cabuya", rev = "dd94f6e4d1a5c5c1a02339997c6adbf17053d391", features = ["sealed"] }
+cabuya = { git = "https://github.com/Boriken-Dev/cabuya", rev = "f4ed5d981644f96dcca03a896f8ebab29f660b82", features = ["sealed"] }
 # The trust store the home opens and the peer id a record names; the same revision cabuya proves with.
 coqui-peer-webcrypto = { git = "https://github.com/Boriken-Dev/coqui-peer-webcrypto", rev = "784cb5ea5227fc979df510c7befe47dd19ce33eb" }
 coqui-transport = { git = "https://github.com/Boriken-Dev/coqui-transport", rev = "c8b3829786393f89f34b892d223a394d9af1e7d1", default-features = false }
