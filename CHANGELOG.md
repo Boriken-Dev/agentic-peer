@@ -11,8 +11,9 @@ Renamed from coqui-agentic-peer: the repository is `Boriken-Dev/agentic-peer`, t
 
 ### Changed (home)
 
-- **Breaking:** an identity file that cannot be read or written is `cabuya::Error::Io`, the system's own error, where it was text in `Error::Identity`.
-- `home::store` no longer makes the store's directories: nothing is read or written until the store is used, so a directory that cannot be used is an error of the calls that need it. A folder made before keeps its identities and every peer.
+- **Breaking:** `home::identity_in` and `home::chosen_method_in` take a `coqui_peer::storage::Storage` in place of a directory, so a program can keep its home in its own database or key store. For a directory as before, pass `&Folder::at(dir)` (`coqui_peer::storage::Folder`, coqui-peer's feature `folder`); the files are the same byte for byte. `home::identity(path, method)` and `home::store(path)` still take a path, and a folder made before keeps its identities and every peer.
+- **Breaking:** a home's record that cannot be read or written is `cabuya::Error::Io`, the storage's own error unchanged, where it was text in `Error::Identity`.
+- `home::store` no longer makes the store's directories: nothing is read or written until the store is used, so a directory that cannot be used is an error of the calls that need it.
 - **Breaking:** the home's environment variable is `AGENTIC_PEER_HOME` (was `COQUI_AGENTIC_PEER_HOME`) and its default directory is `agentic-peer` (was `coqui-agentic-peer`). Nothing reads the old name or folder: move an existing folder, or set the variable to it.
 
 ### Added

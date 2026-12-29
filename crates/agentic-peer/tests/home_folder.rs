@@ -1,4 +1,4 @@
-//! A home in a folder written before identities and trust were kept in a storage.
+//! A home in a folder written before identities and trust were kept in a storage, and a home in a storage that is no folder.
 #![allow(clippy::std_instead_of_core, clippy::std_instead_of_alloc)]
 
 use std::collections::BTreeMap;
@@ -6,8 +6,10 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use agentic_peer::home;
-use cabuya::auth::Method;
+use cabuya::Error;
+use cabuya::auth::{Identity, Method};
 use coqui_peer::PeerId;
+use coqui_peer::storage::{Access, Folder, Memory, Storage as _};
 
 /// The files of a home written by agentic-peer at revision 90579581: `== PATH`, then the file; last, under `== ids`, whose
 /// each key is. The keys were made for this test alone.
@@ -79,14 +81,15 @@ fn read(path: &Path) -> String {
 #[test]
 fn a_folder_written_before_keeps_its_identities() {
     let written = Written::new("identities");
+    let folder = Folder::at(&written.dir);
     let web = written.ids("webcrypto")[0];
     let noise = written.ids("noise")[0];
 
     assert_eq!(
-        home::chosen_method_in(&written.dir).unwrap(),
+        home::chosen_method_in(&folder).unwrap(),
         Some(Method::Noise)
     );
-    let id = |method| home::identity_in(&written.dir, method).unwrap().peer_id();
+    let id = |method| home::identity_in(&folder, method).unwrap().peer_id();
     assert_eq!(id(None), noise);
     let file = written.dir.join(home::identity_file(Method::WebCrypto));
     assert_eq!(home::identity(Some(&file), None).unwrap().peer_id(), web);
@@ -132,4 +135,26 @@ fn a_folder_written_before_keeps_every_peer() {
     assert!(!kept("waiting", &waiting[0].id));
     assert!(!kept("accepted", &announcing));
     assert!(!kept("successors", &next));
+}
+
+#[test]
+fn a_home_in_a_storage_of_the_programs_own_remembers_its_method() {
+    let storage = Memory::default();
+    assert_eq!(home::chosen_method_in(&storage).unwrap(), None);
+    let made = home::identity_in(&storage, Some(Method::WebCrypto)).unwrap();
+    let kept = Identity::read(&storage, home::identity_file(Method::WebCrypto));
+    assert_eq!(kept.unwrap().unwrap().peer_id(), made.peer_id());
+    assert_eq!(
+        home::identity_in(&storage, None).unwrap().peer_id(),
+        made.peer_id()
+    );
+    for record in [&b"something\n"[..], b"\xff"] {
+        storage
+            .replace(home::METHOD_FILE, record, Access::Default)
+            .unwrap();
+        assert!(matches!(
+            home::identity_in(&storage, None),
+            Err(Error::Identity(_))
+        ));
+    }
 }
