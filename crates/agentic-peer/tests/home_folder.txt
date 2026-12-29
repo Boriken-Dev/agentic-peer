@@ -1,0 +1,52 @@
+== identity
+-----BEGIN {key}-----
+MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgUkpHwpqe6wHafSfm
+vc54sXsUnWO4e67tjvrKXapm1e2hRANCAASazfQw8m283Pyy3+fOknDMsaPP+VQL
+kRoRCNNwOCh08ftXUUYYsjnA0s0qrVrSOspHGFyN6lTlGIg6jLFeKQaR
+-----END {key}-----
+== identity-noise
+-----BEGIN {key}-----
+MC4CAQAwBQYDK2VuBCIEIL0lnccmO28mzG7KCoZCU8Marbsl1zwDnWl6BCmdOpLq
+-----END {key}-----
+== method
+noise
+== peers/peers/accepted/a6eed4212db82fa9a664ccaba7600ec402f1ce546456f6c91fd914d3ea78c93d.pem
+Method: webcrypto
+-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5fdlVlglXFl0syGDkPa6kI4LZIdQ
+r8nkjAv48yhU2TVm5eT1gsmhQXYbz8pmdEr2aJC6g3PpfVqlBgBSkuUGiw==
+-----END PUBLIC KEY-----
+== peers/peers/accepted/a9c321f7fce63e00c0a3f6d98f32eb089c3f5e494821bede194f8736c9f11a38.pem
+Method: noise
+Successor: 089259c9361bbac047f8d39a6388d42a3a84d5b2c38e90d7818bf926f870f645
+-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VuAyEA45go+obILOvqIseAgGuh1+up7mUwBo5w0BWpMueL1A0=
+-----END PUBLIC KEY-----
+== peers/peers/accepted/f53f83c83b5f123f3b07e891da83548053c93dc283070503b087954b7b81f78b.pem
+Method: webcrypto
+-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAElzZY2lK/+HNyOclw3yFbQtelnQ+i
+/AEZu+zTV8Nh+w++JpZeBuUXYbCiWyTMN9t24GsGsRlmSRVW837c1VYGYA==
+-----END PUBLIC KEY-----
+== peers/peers/successors/089259c9361bbac047f8d39a6388d42a3a84d5b2c38e90d7818bf926f870f645.pem
+Predecessor: a9c321f7fce63e00c0a3f6d98f32eb089c3f5e494821bede194f8736c9f11a38
+Method: noise
+-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VuAyEAbBqe1wOJSxag+yqWbIBqFZCCkxzAZc1dpAW97dLbP1Y=
+-----END PUBLIC KEY-----
+== peers/peers/waiting/130d314bc55cf026bb42c9236af0f263a1f3f56c9886d43159b51c752bdaa337.pem
+Source: 192.0.2.7:40000
+Method: noise
+-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VuAyEA9Ad9wKVcoZwIoWQK98yXFifri40qdV73gP/yWKnQ+wc=
+-----END PUBLIC KEY-----
+== ids
+webcrypto sha256:a35248e99b36459559de255530ba70c3b8ce9892d38908404afe60abf76b73a9
+noise sha256:0f49e41b1bca4affcee35e60efd56be872bb895551d99cdd5bf04d197f2ff9ed
+accepted sha256:a9c321f7fce63e00c0a3f6d98f32eb089c3f5e494821bede194f8736c9f11a38
+accepted sha256:a6eed4212db82fa9a664ccaba7600ec402f1ce546456f6c91fd914d3ea78c93d
+accepted sha256:f53f83c83b5f123f3b07e891da83548053c93dc283070503b087954b7b81f78b
+waiting sha256:130d314bc55cf026bb42c9236af0f263a1f3f56c9886d43159b51c752bdaa337
+removed sha256:3325e59558cc2c2778a23d1dd4327226c4c8c011180247e314c02e41df7b5b49
+removed sha256:a81805393e0f5d957165f3e4376d79d5d93631692cccbb9a56d700ed99556c51
+successor sha256:089259c9361bbac047f8d39a6388d42a3a84d5b2c38e90d7818bf926f870f645

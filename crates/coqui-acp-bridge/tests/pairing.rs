@@ -229,7 +229,7 @@ fn a_pin_pairs_through_a_proxy_that_ends_tls_and_the_real_keys_are_stored() {
     assert!(wait_exit(&mut accepting).success());
     proxy.join().unwrap();
 
-    let server = Identity::read(&dir.path("server.pem")).unwrap().unwrap();
+    let server = method::read(&dir.path("server.pem"));
     assert_eq!(
         String::from_utf8_lossy(&joined.stdout).trim(),
         server.peer_id().to_string(),
@@ -331,8 +331,8 @@ fn sides(name: &str) -> Sides {
     Sides {
         server: method::identity(&dir.path("s.pem")),
         client: method::identity(&dir.path("c.pem")),
-        server_store: TrustStore::open(&dir.path("server-store")).unwrap(),
-        client_store: TrustStore::open(&dir.path("client-store")).unwrap(),
+        server_store: agentic_peer::home::store(Some(&dir.path("server-store"))).unwrap(),
+        client_store: agentic_peer::home::store(Some(&dir.path("client-store"))).unwrap(),
         dir,
     }
 }
@@ -400,8 +400,10 @@ fn a_relay_that_changes_a_pairing_record_fails_both_sides() {
 fn a_relay_that_swaps_in_its_own_key_without_the_pin_fails_both_sides() {
     let sides = sides("swap");
     let attacker = method::identity(&sides.dir.path("a.pem"));
-    let attacker_store = TrustStore::open(&sides.dir.path("attacker-store")).unwrap();
-    let attacker_store_two = TrustStore::open(&sides.dir.path("attacker-store-two")).unwrap();
+    let attacker_store =
+        agentic_peer::home::store(Some(&sides.dir.path("attacker-store"))).unwrap();
+    let attacker_store_two =
+        agentic_peer::home::store(Some(&sides.dir.path("attacker-store-two"))).unwrap();
     let (joiner_end, attacker_near) = binary_pair();
     let (attacker_far, responder_end) = binary_pair();
     let real_desk = pairing::desk().unwrap();

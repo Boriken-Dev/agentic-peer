@@ -302,7 +302,8 @@ mod native {
     }
 
     pub fn identity(path: &Path) -> Identity {
-        Identity::open_or_create(path).unwrap()
+        let (folder, name) = coqui_peer::storage::Folder::of_file(path).unwrap();
+        Identity::open_or_create(&folder, &name).unwrap()
     }
 
     pub fn server_requiring(server: &Identity, client: &Identity) -> Arc<rustls::ServerConfig> {
@@ -669,9 +670,8 @@ fn binary_dial(url: &url::Url) -> coqui_transport_web::websocket::Channel {
 fn a_peer_removed_from_the_store_loses_its_live_link_and_cannot_return() {
     use cabuya::auth::{Proof, Trust};
     use cabuya::auth::{Sealed, prove_out};
-    use coqui_peer_webcrypto::TrustStore;
     let mut fixture = Fixture::new("removed");
-    let store = TrustStore::open(&fixture.dir.join("peers")).unwrap();
+    let store = agentic_peer::home::store(Some(&fixture.dir.join("peers"))).unwrap();
     let client = method::identity(&fixture.dir.join("client.pem"));
     let peer = store.accept_key(&client.key_material()).unwrap();
     let log = fixture.dir.join("agent.log");
@@ -724,9 +724,8 @@ fn a_peer_removed_from_the_store_loses_its_live_link_and_cannot_return() {
 fn a_stranger_with_a_good_proof_and_a_plain_message_after_it_reach_nothing() {
     use cabuya::auth::{Proof, Trust};
     use cabuya::auth::{Sealed, prove_out};
-    use coqui_peer_webcrypto::TrustStore;
     let mut fixture = Fixture::new("plainafter");
-    let store = TrustStore::open(&fixture.dir.join("peers")).unwrap();
+    let store = agentic_peer::home::store(Some(&fixture.dir.join("peers"))).unwrap();
     let client = method::identity(&fixture.dir.join("client.pem"));
     store.accept_key(&client.key_material()).unwrap();
     let log = fixture.dir.join("agent.log");
@@ -1300,7 +1299,7 @@ fn a_client_certificate_can_come_from_a_store_or_a_ca() {
     let client = native::identity(&fixture.dir.join("client.pem"));
     let stranger = native::identity(&fixture.dir.join("stranger.pem"));
     let store_dir = fixture.dir.join("certs");
-    let store = coqui_peer::TrustStore::open(&store_dir).unwrap();
+    let store = agentic_peer::home::store(Some(&store_dir)).unwrap();
     let peer = store.accept_certificate(client.certificate_der()).unwrap();
     let log = fixture.dir.join("agent.log");
     let port = free_port();
@@ -1394,7 +1393,7 @@ fn heard_line(heard: &std::sync::mpsc::Receiver<String>, start: &str) -> String 
 
 #[test]
 fn a_method_is_the_identitys_and_naming_another_is_refused() {
-    use cabuya::auth::{Identity, Method};
+    use cabuya::auth::Method;
     const ANYONE: &str = "sha256:0000000000000000000000000000000000000000000000000000000000000000";
     let fixture = Fixture::new("methods");
     for (method, other) in [
@@ -1409,7 +1408,7 @@ fn a_method_is_the_identitys_and_naming_another_is_refused() {
             .output()
             .unwrap();
         assert!(made.status.success());
-        assert_eq!(Identity::read(&path).unwrap().unwrap().method(), method);
+        assert_eq!(method::read(&path).method(), method);
         let refused = Command::new(support::bridge())
             .args(["serve", "--listen", "127.0.0.1:0", "--identity"])
             .arg(&path)
@@ -1433,10 +1432,7 @@ fn a_method_is_the_identitys_and_naming_another_is_refused() {
             .status
             .success()
     );
-    assert_eq!(
-        Identity::read(&path).unwrap().unwrap().method(),
-        Method::DEFAULT
-    );
+    assert_eq!(method::read(&path).method(), Method::DEFAULT);
     let unknown = Command::new(support::bridge())
         .arg("keygen")
         .arg(fixture.dir.join("unknown.pem"))
@@ -1477,7 +1473,6 @@ fn a_method_is_the_identitys_and_naming_another_is_refused() {
 fn a_fresh_home_proves_by_the_default_and_a_webcrypto_home_keeps_serving_its_peers() {
     use agentic_peer::home;
     use cabuya::auth::{Identity, Method, Proof, Sealed, Trust, prove_out};
-    use coqui_peer_webcrypto::TrustStore;
     let fixture = Fixture::new("homes");
 
     let fresh = fixture.dir.join("fresh");
@@ -1486,22 +1481,20 @@ fn a_fresh_home_proves_by_the_default_and_a_webcrypto_home_keeps_serving_its_pee
         heard_line(&heard, "proving by"),
         format!("proving by {}", Method::DEFAULT)
     );
-    let made = Identity::read(&fresh.join(home::identity_file(Method::DEFAULT)))
-        .unwrap()
-        .unwrap();
+    let made = method::read(&fresh.join(home::identity_file(Method::DEFAULT)));
     assert_eq!(made.peer_id().to_string(), peer);
     let _ = serving.kill();
     let _ = serving.wait();
 
     // A home paired before Noise holds a WebCrypto identity, which keeps its method and its peers.
     let old = fixture.dir.join("old");
-    let server = Identity::open_or_create(
-        &old.join(home::identity_file(Method::WebCrypto)),
-        Method::WebCrypto,
+    let server = home::identity(
+        Some(&old.join(home::identity_file(Method::WebCrypto))),
+        Some(Method::WebCrypto),
     )
     .unwrap();
     let client = Identity::generate(Method::WebCrypto).unwrap();
-    TrustStore::open(&old.join("peers"))
+    agentic_peer::home::store(Some(&old.join("peers")))
         .unwrap()
         .accept_key(&client.key_material())
         .unwrap();
@@ -1547,13 +1540,13 @@ fn a_fresh_home_proves_by_the_default_and_a_webcrypto_home_keeps_serving_its_pee
 #[test]
 fn after_moving_to_noise_a_paired_serve_naming_no_method_keeps_working() {
     use agentic_peer::home;
-    use cabuya::auth::{Identity, Method};
+    use cabuya::auth::Method;
     let fixture = Fixture::new("moved");
     let moved = fixture.dir.join("home");
     // A home paired before Noise.
-    Identity::open_or_create(
-        &moved.join(home::identity_file(Method::WebCrypto)),
-        Method::WebCrypto,
+    home::identity(
+        Some(&moved.join(home::identity_file(Method::WebCrypto))),
+        Some(Method::WebCrypto),
     )
     .unwrap();
     // The move: Noise named once, as the migration says.

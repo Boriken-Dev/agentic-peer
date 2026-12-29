@@ -11,6 +11,8 @@ Renamed from coqui-agentic-peer: the repository is `Boriken-Dev/agentic-peer`, t
 
 ### Changed (home)
 
+- **Breaking:** an identity file that cannot be read or written is `cabuya::Error::Io`, the system's own error, where it was text in `Error::Identity`.
+- `home::store` no longer makes the store's directories: nothing is read or written until the store is used, so a directory that cannot be used is an error of the calls that need it. A folder made before keeps its identities and every peer.
 - **Breaking:** the home's environment variable is `AGENTIC_PEER_HOME` (was `COQUI_AGENTIC_PEER_HOME`) and its default directory is `agentic-peer` (was `coqui-agentic-peer`). Nothing reads the old name or folder: move an existing folder, or set the variable to it.
 
 ### Added
@@ -25,7 +27,7 @@ Renamed from coqui-agentic-peer: the repository is `Boriken-Dev/agentic-peer`, t
 
 ### Changed
 
-- Built on coqui-peer `51447094`, coqui-peer-tls `c3d665a5`, coqui-peer-webcrypto `784cb5ea`, cabuya `f4ed5d98`, coqui-transport `c8b38297`, coqui-transport-web `796ef0bb` and coqui-net-acl `c8e7f7c1`, each named by revision, so one copy of each builds beside the rest of the family and a workspace needs no `[patch.crates-io]` line for them.
+- Built on coqui-peer `9e9f2066`, coqui-peer-tls `e00885ec`, coqui-peer-webcrypto `05d8fc85`, cabuya `8ae5fbe8`, coqui-transport `c8b38297`, coqui-transport-web `796ef0bb` and coqui-net-acl `c8e7f7c1`, each named by revision, so one copy of each builds beside the rest of the family and a workspace needs no `[patch.crates-io]` line for them.
 - `mcp_offer`: an offer whose shim command is not absolute is refused, which the documentation already required.
 - **Breaking:** the link library is renamed from `coqui-link` to `cabuya` (`cabuya::` in Rust, repository `Boriken-Dev/cabuya`); this crate depends on it under the new name, and the link's pairing marker is `cabuya/pairing/1`.
 

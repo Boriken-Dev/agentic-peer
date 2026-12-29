@@ -16,6 +16,7 @@ use cabuya::Error;
 use cabuya::auth::{self, Identity, Method, Proof, ProofBuilder};
 use coqui_net_acl::{Acl, Action, IpNet, Rule};
 use coqui_peer::PeerId;
+use coqui_peer::storage::Folder;
 use coqui_peer_tls as tls;
 use coqui_transport_web::{Limits, websocket};
 
@@ -65,7 +66,7 @@ pub(crate) fn proof_identity(
 ) -> Result<Identity, String> {
     let identity = match (path, home) {
         (Some(path), _) if !create => {
-            auth::read_identity(path).and_then(|identity| match method.method {
+            read_identity(path).and_then(|identity| match method.method {
                 Some(named) => identity.of_method(named),
                 None => Ok(identity),
             })
@@ -74,6 +75,13 @@ pub(crate) fn proof_identity(
         (path, _) => home::identity(path, method.method),
     };
     identity.map_err(|error| error.to_string())
+}
+
+/// The identity in the file at `path`, which has to be there.
+fn read_identity(path: &Path) -> Result<Identity, Error> {
+    let (folder, name) = Folder::of_file(path)?;
+    Identity::read(&folder, &name)?
+        .ok_or_else(|| Error::Identity("the identity file does not exist".to_owned()))
 }
 
 /// This user's identity of `method`, in `dir`: with no method, the one the directory records, else the one it holds, else a new one
@@ -114,7 +122,7 @@ fn identity_in(dir: &Path, method: Option<Method>) -> Result<Identity, Error> {
             }
         }
     };
-    let identity = Identity::open_or_create(&dir.join(home::identity_file(chosen)), chosen)?;
+    let identity = Identity::open_or_create(&Folder::at(dir), home::identity_file(chosen), chosen)?;
     if recorded != Some(chosen) {
         std::fs::create_dir_all(dir)
             .and_then(|()| {
@@ -193,7 +201,8 @@ pub(crate) fn split_agent(agent: &[OsString]) -> Result<(&OsString, &[OsString])
 }
 
 pub(crate) fn read_tls_identity(path: &std::path::Path) -> Result<tls::Identity, String> {
-    tls::Identity::read(path)
+    let (folder, name) = Folder::of_file(path).map_err(|error| error.to_string())?;
+    tls::Identity::read(&folder, &name)
         .map_err(|error| error.to_string())?
         .ok_or_else(|| "the TLS identity file does not exist".to_owned())
 }

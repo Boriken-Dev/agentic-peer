@@ -16,7 +16,6 @@ use cabuya::auth::{Identity, Proof, Trust};
 use cabuya::auth::{Sealed, prove_out};
 use cabuya::mux::{Limits, Mux, Side};
 use coqui_acp_bridge::linger::OUTPUT_LOST;
-use coqui_peer_webcrypto::TrustStore;
 use coqui_transport::{Channel, Failure};
 use coqui_transport_web::{Dialer, Kind, websocket};
 use serde_json::{Value, json};
@@ -750,7 +749,7 @@ fn a_kept_agent_goes_back_over_a_stream_of_a_link_too() {
 #[test]
 fn a_peer_removed_from_the_store_does_not_leave_an_agent_behind() {
     let mut fixture = Fixture::new("removed");
-    let store = TrustStore::open(&fixture.dir.join("peers")).unwrap();
+    let store = agentic_peer::home::store(Some(&fixture.dir.join("peers"))).unwrap();
     let (key, _) = fixture.identity("server");
     let (_, client) = fixture.identity("client");
     let listed = store.accept_key(&client.key_material()).unwrap();
@@ -794,7 +793,7 @@ fn said_times(fixture: &Fixture, what: &str, times: usize) {
 #[test]
 fn a_kept_agent_ends_when_its_peer_is_removed_and_is_not_given_back_when_it_returns() {
     let mut fixture = Fixture::new("revoked");
-    let store = TrustStore::open(&fixture.dir.join("peers")).unwrap();
+    let store = agentic_peer::home::store(Some(&fixture.dir.join("peers"))).unwrap();
     let (key, _) = fixture.identity("server");
     let (_, client) = fixture.identity("client");
     let material = client.key_material();
@@ -1244,7 +1243,11 @@ fn linger_is_refused_where_no_key_was_proved_and_its_settings_need_it() {
     };
     refused(&["--no-peer-proof", "--linger", "5"], "in-band proof");
     let (certificate, _) = fixture.identity("certificate");
-    let tls = coqui_peer_tls::Identity::open_or_create(&fixture.dir.join("tls")).unwrap();
+    let tls = coqui_peer_tls::Identity::open_or_create(
+        &coqui_peer::storage::Folder::at(&fixture.dir),
+        "tls",
+    )
+    .unwrap();
     refused(
         &[
             "--tls-identity",

@@ -7,6 +7,7 @@
 
 use std::path::{Path, PathBuf};
 
+use coqui_peer::storage::Folder;
 use coqui_peer_webcrypto::TrustStore;
 
 use cabuya::Error;
@@ -105,14 +106,17 @@ pub fn methods() -> Result<Vec<Method>, Error> {
 ///
 /// # Errors
 ///
-/// [`Error::Identity`] when it cannot be read or written, when it is of another method than `method`, or when no method is
-/// named and this user has identities of both. The message never quotes the file.
+/// [`Error::Io`] when it cannot be read or written; [`Error::Identity`] when it is no key or one of another method than
+/// `method`, or when no method is named and this user has identities of both. The message never quotes the file.
 pub fn identity(path: Option<&Path>, method: Option<Method>) -> Result<Identity, Error> {
     if let Some(path) = path {
-        return match (Identity::read(path)?, method) {
+        let (folder, name) = Folder::of_file(path)?;
+        return match (Identity::read(&folder, &name)?, method) {
             (Some(found), Some(method)) => found.of_method(method),
             (Some(found), None) => Ok(found),
-            (None, method) => Identity::open_or_create(path, method.unwrap_or(Method::DEFAULT)),
+            (None, method) => {
+                Identity::open_or_create(&folder, &name, method.unwrap_or(Method::DEFAULT))
+            }
         };
     }
     let home =
@@ -165,8 +169,8 @@ fn choose(home: &Path, method: Method) -> Result<(), Error> {
 ///
 /// # Errors
 ///
-/// [`Error::Identity`] when it cannot be read or written, when the recorded method names none, or when no method is named,
-/// none is recorded and the home holds identities of both.
+/// [`Error::Io`] when it cannot be read or written; [`Error::Identity`] when it is no key of its method, when the recorded
+/// method cannot be read or names none, or when no method is named, none is recorded and the home holds identities of both.
 pub fn identity_in(home: &Path, method: Option<Method>) -> Result<Identity, Error> {
     let method = match (method, chosen_method_in(home)?) {
         (Some(method), _) | (None, Some(method)) => method,
@@ -186,19 +190,23 @@ pub fn identity_in(home: &Path, method: Option<Method>) -> Result<Identity, Erro
             }
         }
     };
-    let identity = Identity::open_or_create(&home.join(identity_file(method)), method)?;
+    let identity = Identity::open_or_create(&Folder::at(home), identity_file(method), method)?;
     choose(home, method)?;
     Ok(identity)
 }
 
-/// The trust store at `path`, or this user's. It holds keys of both methods, each under its own.
+/// The trust store in the directory `path`, or this user's. It holds keys of both methods, each under its own, and its records
+/// are in the directory's `peers`.
+///
+/// Nothing is read or written until the store is used, so a directory that cannot be used is an error of the calls that need
+/// it.
 ///
 /// # Errors
 ///
-/// [`Error::Identity`] when it cannot be opened.
+/// [`Error::Identity`] when no directory can be worked out for this user.
 pub fn store(path: Option<&Path>) -> Result<TrustStore, Error> {
     let path = path.map_or_else(store_path, |path| Ok(path.to_owned()))?;
-    TrustStore::open(&path).map_err(|error| Error::Identity(error.to_string()))
+    Ok(TrustStore::open(Folder::at(path.join("peers"))))
 }
 
 #[cfg(test)]
@@ -286,12 +294,9 @@ mod tests {
 
         // A home from before the choice was kept, holding both, still refuses to pick.
         let old = fresh("chosen-old");
-        Identity::open_or_create(
-            &old.join(identity_file(Method::WebCrypto)),
-            Method::WebCrypto,
-        )
-        .unwrap();
-        Identity::open_or_create(&old.join(identity_file(Method::Noise)), Method::Noise).unwrap();
+        for method in Method::ALL {
+            Identity::open_or_create(&Folder::at(&old), identity_file(method), method).unwrap();
+        }
         assert!(identity_in(&old, None).is_err());
         std::fs::write(old.join(METHOD_FILE), "something\n").unwrap();
         assert!(matches!(identity_in(&old, None), Err(Error::Identity(_))));

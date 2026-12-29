@@ -22,5 +22,11 @@ pub fn name() -> &'static str {
 
 /// The key at `path`, made of this run's method when absent.
 pub fn identity(path: &Path) -> Identity {
-    Identity::open_or_create(path, method()).unwrap()
+    agentic_peer::home::identity(Some(path), Some(method())).unwrap()
+}
+
+/// The key in the file at `path`, which is there.
+pub fn read(path: &Path) -> Identity {
+    let (folder, name) = coqui_peer::storage::Folder::of_file(path).unwrap();
+    Identity::read(&folder, &name).unwrap().unwrap()
 }
