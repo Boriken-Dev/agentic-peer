@@ -24,7 +24,7 @@ coqui-peer = { git = "https://github.com/Boriken-Dev/coqui-peer", rev = "5df8fa7
 coqui-peer-webcrypto = { git = "https://github.com/Boriken-Dev/coqui-peer-webcrypto", rev = "e96bb073884deedf5fb5d23642c6a806d818b50c" }
 coqui-transport = { git = "https://github.com/Boriken-Dev/coqui-transport", rev = "c8b3829786393f89f34b892d223a394d9af1e7d1", default-features = false }
 # Pure Rust, with no system mDNS service to depend on.
-mdns-sd = "0.21"
+mdns-sd = "0.23"
 serde_json = "1"
 url = "2.5"
 

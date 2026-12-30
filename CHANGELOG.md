@@ -31,6 +31,7 @@ Renamed from coqui-agentic-peer: the repository is `Boriken-Dev/agentic-peer`, t
 ### Changed
 
 - Built on coqui-peer `5df8fa7f`, coqui-peer-tls `54284147`, coqui-peer-webcrypto `e96bb073`, cabuya `958a0b4f`, coqui-transport `c8b38297`, coqui-transport-web `796ef0bb` and coqui-net-acl `c8e7f7c1`, each named by revision, so one copy of each builds beside the rest of the family and a workspace needs no `[patch.crates-io]` line for them.
+- `mdns-sd` 0.23 (was 0.21), the version Bohío builds, so a program holding both builds one copy.
 - A pinned certificate outside its dates is refused with the date (coqui-peer-tls): a caller matching rustls's
   `CertificateError` sees `ExpiredContext` or `NotValidYetContext` where it saw `Expired` or `NotValidYet`.
 - `mcp_offer`: an offer whose shim command is not absolute is refused, which the documentation already required.
