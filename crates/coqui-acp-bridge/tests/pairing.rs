@@ -56,14 +56,6 @@ fn loopback() -> SocketAddr {
     "127.0.0.1:0".parse().unwrap()
 }
 
-fn free_port() -> u16 {
-    std::net::TcpListener::bind("127.0.0.1:0")
-        .unwrap()
-        .local_addr()
-        .unwrap()
-        .port()
-}
-
 fn accepted(store: &Path) -> usize {
     std::fs::read_dir(store.join("peers").join("accepted")).map_or(0, Iterator::count)
 }
@@ -95,28 +87,44 @@ fn forward<A: Channel, B: Channel>(front: &A, back: &B, tamper: Option<usize>) {
     });
 }
 
-fn pair_accept(dir: &Dir, port: u16) -> (Child, String) {
-    let mut child = Command::new(support::bridge())
+/// `pair-accept` with `origins` allowed, on a port it chooses: the process, its PIN and that port.
+fn pair_accept(dir: &Dir, origins: &[&str]) -> (Child, String, u16) {
+    let mut command = Command::new(support::bridge());
+    command
         .arg("pair-accept")
-        .arg("--listen")
-        .arg(format!("127.0.0.1:{port}"))
+        .args(["--listen", "127.0.0.1:0"])
         .arg("--identity")
         .arg(dir.path("server.pem"))
         .args(["--method", method::name()])
         .arg("--store")
         .arg(dir.path("server-store"))
-        .args(["--timeout-seconds", "20"])
+        .args(["--timeout-seconds", "20"]);
+    for origin in origins {
+        command.args(["--origin", origin]);
+    }
+    let mut child = command
         .stdout(Stdio::piped())
-        .stderr(Stdio::null())
+        .stderr(Stdio::piped())
         .spawn()
         .unwrap();
+    let mut errors = BufReader::new(child.stderr.take().unwrap());
+    let mut said = String::new();
+    let port = loop {
+        let start = said.len();
+        assert!(errors.read_line(&mut said).unwrap() > 0, "{said}");
+        if let Some(address) = said[start..].strip_prefix("listening on ") {
+            break address.trim().parse::<SocketAddr>().unwrap().port();
+        }
+    };
+    // Still read, so what it says later has somewhere to go.
+    thread::spawn(move || std::io::copy(&mut errors, &mut std::io::sink()));
     let mut reader = BufReader::new(child.stdout.take().unwrap());
     let mut pin = String::new();
     reader.read_line(&mut pin).unwrap();
     let mut peer = String::new();
     reader.read_line(&mut peer).unwrap();
     assert!(peer.trim().starts_with("sha256:"), "{peer}");
-    (child, pin.trim().to_owned())
+    (child, pin.trim().to_owned(), port)
 }
 
 fn pair_dial(dir: &Dir, url: &str, pin: &str, ca: Option<&Path>) -> std::process::Output {
@@ -216,8 +224,7 @@ fn wait_exit(child: &mut Child) -> std::process::ExitStatus {
 fn a_pin_pairs_through_a_proxy_that_ends_tls_and_the_real_keys_are_stored() {
     let dir = Dir::new("proxy");
     let tls = front_door(&dir);
-    let backend = free_port();
-    let (mut accepting, pin) = pair_accept(&dir, backend);
+    let (mut accepting, pin, backend) = pair_accept(&dir, &[]);
     let (port, proxy) = proxy(tls.server, backend);
     let url = format!("wss://localhost:{port}/v1/agent/pair");
     let joined = pair_dial(&dir, &url, &pin, Some(&tls.bundle));
@@ -243,8 +250,7 @@ fn a_pin_pairs_through_a_proxy_that_ends_tls_and_the_real_keys_are_stored() {
 fn a_wrong_pin_through_the_proxy_pairs_nobody() {
     let dir = Dir::new("wrong");
     let tls = front_door(&dir);
-    let backend = free_port();
-    let (mut accepting, pin) = pair_accept(&dir, backend);
+    let (mut accepting, pin, backend) = pair_accept(&dir, &[]);
     let (port, proxy) = proxy(tls.server, backend);
     let wrong = if pin == "000000" { "000001" } else { "000000" };
     let joined = pair_dial(
@@ -266,8 +272,7 @@ fn a_certificate_outside_the_given_ca_is_refused_before_any_pin_is_used() {
     let tls = front_door(&dir);
     let other = Dir::new("ca-other");
     let elsewhere = front_door(&other);
-    let backend = free_port();
-    let (mut accepting, pin) = pair_accept(&dir, backend);
+    let (mut accepting, pin, backend) = pair_accept(&dir, &[]);
     let (port, proxy) = proxy(tls.server, backend);
     let joined = pair_dial(
         &dir,
@@ -301,8 +306,7 @@ fn plain_ws_is_refused_beyond_loopback_and_a_pin_is_not_an_argument() {
 #[test]
 fn a_silent_scanner_costs_neither_the_pin_nor_the_wait() {
     let dir = Dir::new("scanner");
-    let backend = free_port();
-    let (mut accepting, pin) = pair_accept(&dir, backend);
+    let (mut accepting, pin, backend) = pair_accept(&dir, &[]);
     let silent: Vec<_> = (0..4)
         .map(|_| std::net::TcpStream::connect(("127.0.0.1", backend)).unwrap())
         .collect();
@@ -520,40 +524,10 @@ fn upgrade_status(port: u16, origin: Option<&str>) -> String {
         .to_owned()
 }
 
-/// `pair-accept` with `origins` allowed, and its PIN.
-fn pair_accept_allowing(dir: &Dir, port: u16, origins: &[&str]) -> (Child, String) {
-    let mut command = Command::new(support::bridge());
-    command
-        .arg("pair-accept")
-        .arg("--listen")
-        .arg(format!("127.0.0.1:{port}"))
-        .arg("--identity")
-        .arg(dir.path("server.pem"))
-        .args(["--method", method::name()])
-        .arg("--store")
-        .arg(dir.path("server-store"))
-        .args(["--timeout-seconds", "20"]);
-    for origin in origins {
-        command.args(["--origin", origin]);
-    }
-    let mut child = command
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn()
-        .unwrap();
-    let mut reader = BufReader::new(child.stdout.take().unwrap());
-    let mut pin = String::new();
-    reader.read_line(&mut pin).unwrap();
-    let mut peer = String::new();
-    reader.read_line(&mut peer).unwrap();
-    (child, pin.trim().to_owned())
-}
-
 #[test]
 fn a_page_cannot_spend_the_pin_and_only_a_listed_origin_reaches_the_exchange() {
     let dir = Dir::new("origins");
-    let port = free_port();
-    let (mut accepting, pin) = pair_accept(&dir, port);
+    let (mut accepting, pin, port) = pair_accept(&dir, &[]);
     // Any browser sends an Origin; with none listed, every one is refused before the handshake.
     assert!(upgrade_status(port, Some("https://evil.example")).contains(" 403"));
     assert!(
@@ -574,9 +548,8 @@ fn a_page_cannot_spend_the_pin_and_only_a_listed_origin_reaches_the_exchange() {
     assert!(wait_exit(&mut accepting).success());
 
     let dir = Dir::new("origins-listed");
-    let port = free_port();
     let extension = "chrome-extension://abcdefghijklmnopabcdefghijklmnop";
-    let (mut accepting, _) = pair_accept_allowing(&dir, port, &[extension]);
+    let (mut accepting, _, port) = pair_accept(&dir, &[extension]);
     assert!(upgrade_status(port, Some(extension)).contains(" 101"));
     assert!(upgrade_status(port, Some("https://evil.example")).contains(" 403"));
     let _ = accepting.kill();
