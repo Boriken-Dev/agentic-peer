@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Shared libraries of 2026-12-31
+
+- Update both ends of a bridge link together. The link sends its stream window and maximum frame size on every connection, and its protocol names carry the version.
+- Authenticated listeners with no origin list allow any page. With no listed origins, pairing and no-proof serving accept clients that omit the Origin header.
+- The bridge keeps listening after a failed connection and pauses briefly when resources run out. A failed WebSocket listener ends the command. A failed WebTransport listener ends that listener and leaves WebSocket serving.
+
 Renamed from coqui-agentic-peer: the repository is `Boriken-Dev/agentic-peer`, the crate `agentic-peer` (`agentic_peer::`). The home's environment variable `COQUI_AGENTIC_PEER_HOME` and its `coqui-agentic-peer` directory name are unchanged.
 
 ### Changed (home)
